@@ -215,7 +215,8 @@ export default function App() {
           setWorldReady(true);
         }}
       />
-      <div className="shade" aria-hidden="true" />
+      <div className={`shade ${active % 2 === 0 ? "" : "on"}`} aria-hidden="true" />
+      <div className={`shade shade-r ${active % 2 === 0 ? "on" : ""}`} aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
       {tip && (
@@ -249,14 +250,14 @@ export default function App() {
         ))}
       </aside>
 
-      <div className={`hints ${ready ? 'in' : ''}`} aria-hidden="true">
+      <div className={`hints ${ready && active < 6 ? 'in' : ''} ${active % 2 === 0 ? 'left' : ''}`} aria-hidden="true">
         <span>Scroll</span>
         <span>Move: look</span>
         <span>Hover: scatter the dust</span>
       </div>
 
       <main>
-        <section id="home" data-chapter="0" className="chapter hero">
+        <section id="home" data-chapter="0" className="chapter hero flip">
           <div className="col">
             {!ready && <h1 className="sr-only">Kapil Goyal</h1>}
             {ready && (
@@ -308,7 +309,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="projects" data-chapter="2" className="chapter">
+        <section id="projects" data-chapter="2" className="chapter flip">
           <div className="col">
             <ChapterHead n={2} title="PROJECTS" sub="A lighthouse for elders, an eye that reads, a drop that tests." />
             {projects.map((p, i) => (
@@ -368,7 +369,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="learning" data-chapter="4" className="chapter">
+        <section id="learning" data-chapter="4" className="chapter flip">
           <div className="col">
             <ChapterHead n={4} title="WHAT I LEARNED" sub="Eight lessons, orbiting one crystal." />
             <ol className="learn-list">
@@ -417,7 +418,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="contact" data-chapter="6" className="chapter contact">
+        <section id="contact" data-chapter="6" className="chapter contact flip">
           <div className="col">
             <Rise className="eyebrow">
               Chapter {TOTAL} of {TOTAL}

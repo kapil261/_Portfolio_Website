@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DUST_GRID, DUST_MAP } from '../avatarDust';
+import { DUST_GRID, DUST_MAP, PHOTO_W, PHOTO_H, PHOTO_MAP } from '../avatarDust';
 
 /*
   Dust world: thousands of white specks that form the avatar, then break
@@ -11,11 +11,11 @@ const SIZE = 12; // height of a shape in world units
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /* ── density sources ── */
-function avatarDensity() {
-  const raw = atob(DUST_MAP);
+function mapDensity(b64, W, H) {
+  const raw = atob(b64);
   const d = new Float32Array(raw.length);
   for (let i = 0; i < raw.length; i += 1) d[i] = raw.charCodeAt(i) / 255;
-  return { d, G: DUST_GRID };
+  return { d, W, H };
 }
 
 // Draws an icon on a small canvas; white strokes = dense dust, soft fills = light dust.
@@ -35,7 +35,7 @@ function iconDensity(draw) {
   const px = ctx.getImageData(0, 0, G, G).data;
   const d = new Float32Array(G * G);
   for (let i = 0; i < G * G; i += 1) d[i] = px[i * 4 + 3] / 255;
-  return { d, G };
+  return { d, W: G, H: G };
 }
 
 const shape = (ctx, fn, fill = true) => {
@@ -96,7 +96,7 @@ const ICONS = {
 };
 
 // Samples n points from a density map into a Float32Array of xyz.
-function sample({ d, G }, n, depth, power = 2) {
+function sample({ d, W, H }, n, depth, power = 2) {
   const cdf = new Float32Array(d.length);
   let sum = 0;
   for (let i = 0; i < d.length; i += 1) {
@@ -113,10 +113,10 @@ function sample({ d, G }, n, depth, power = 2) {
       if (cdf[mid] < r) lo = mid + 1;
       else hi = mid;
     }
-    const gx = lo % G;
-    const gy = (lo / G) | 0;
-    const x = ((gx + Math.random()) / G - 0.5) * SIZE;
-    const y = (0.5 - (gy + Math.random()) / G) * SIZE;
+    const gx = lo % W;
+    const gy = (lo / W) | 0;
+    const x = ((gx + Math.random()) / W - 0.5) * SIZE * (W / H);
+    const y = (0.5 - (gy + Math.random()) / H) * SIZE;
     out[k * 3] = x;
     out[k * 3 + 1] = y;
     out[k * 3 + 2] = (Math.random() - 0.5) * depth * (1 - Math.min((x * x + y * y) / (SIZE * SIZE * 0.3), 1) * 0.6);
@@ -212,10 +212,11 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
   holder.add(group);
   scene.add(holder);
 
-  /* targets: hero avatar, one icon per chapter, avatar again at the very end */
-  const avatar = sample(avatarDensity(), N, 0.5, 1.8);
+  /* targets: photo in the hero, one icon per chapter, the chibi boy at the very end */
+  const avatar = sample(mapDensity(PHOTO_MAP, PHOTO_W, PHOTO_H), N, 0.5, 1.8);
+  const chibi = sample(mapDensity(DUST_MAP, DUST_GRID, DUST_GRID), N, 0.5, 1.8);
   const names = ['briefcase', 'lighthouse', 'rings', 'crystal', 'badge', 'envelope'];
-  const targets = [avatar, ...names.map((k) => sample(iconDensity(ICONS[k]), N, 2.2, 2.4)), avatar];
+  const targets = [avatar, ...names.map((k) => sample(iconDensity(ICONS[k]), N, 2.2, 2.4)), chibi];
   const LAST = targets.length - 1;
 
   /* per-particle randoms for the swirl cloud and idle drift */
@@ -270,6 +271,10 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
   group.add(halo, core);
 
   /* layout: right side on desktop, top half on phones */
+  // zig-zag: hero dust on the left, next chapter on the right, and so on
+  const side = (k) => (k >= 6 ? -1 : k % 2 ? 1 : -1);
+  let sideX = 0;
+  let wide = true;
   const layout = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
@@ -278,11 +283,13 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
     renderer.setSize(w, h, false);
     const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     const visW = visH * camera.aspect;
-    if (mobile || w < 900) {
+    wide = !(mobile || w < 900);
+    if (!wide) {
       holder.position.set(0, visH * 0.2, 0);
       holder.scale.setScalar(Math.min(visW / (SIZE * 1.15), 1));
     } else {
-      holder.position.set(visW * 0.2, -0.3, 0);
+      sideX = visW * 0.21;
+      holder.position.set(-sideX, -0.3, 0);
       holder.scale.setScalar(Math.min(visH / (SIZE * 1.35), (visW * 0.42) / SIZE));
     }
     const px = h * pixelRatio * 0.07;
@@ -428,6 +435,7 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
     const small = mobile || window.innerWidth < 900;
     u.uFade.value = small ? 1 - 0.6 * Math.min(progress, 1) * (progress > LAST - 0.5 ? 0 : 1) : 1;
     core.material.opacity = s * 0.9 * u.uFade.value;
+    if (wide) holder.position.x = sideX * (side(k0) + (side(k1) - side(k0)) * e);
     core.scale.setScalar(2 + s * 2.5);
     look.x += (look.tx - look.x) * Math.min(dt * 3, 1);
     look.y += (look.ty - look.y) * Math.min(dt * 3, 1);
