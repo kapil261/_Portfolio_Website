@@ -23,7 +23,7 @@ export const orbitOuter = ['PostgreSQL', 'FastAPI', 'Docker', 'MongoDB', 'Airflo
 
 export const stats = [
   { value: 90, suffix: '+', label: 'Production commits at ShopDeck' },
-  { value: 2, suffix: '', label: 'Industry internships' },
+  { value: 2, suffix: '', label: 'Industry roles' },
   { value: 8, suffix: '', label: 'Certifications' },
   { value: 1, suffix: '', label: 'Research paper presented' },
 ];
@@ -51,17 +51,17 @@ export const experience = [
     tags: ['TypeScript', 'Node.js', 'AWS SQS', 'Airflow', 'BigQuery', 'React', 'Redux', 'Razorpay'],
   },
   {
-    company: 'ANNAM.AI & Vicharanashala Lab',
-    place: 'Virtual · Part-time',
-    role: 'MERN Stack Development Intern',
-    period: 'May 2026 — Jul 2026',
+    company: 'Freelance',
+    place: 'Remote',
+    role: 'Freelance Software Developer',
+    period: 'Mar 2026 — Jul 2026',
     current: false,
     points: [
-      'Built a custom role-based access control system with JWT and Express middleware that isolated admin routes.',
-      'Fixed state-sync issues in a high-traffic MERN app by restructuring Redux and REST endpoints, cutting data-fetch latency by ~15%.',
-      'Mentored by Dr. Sudarshan Iyengar and Dr. Pushpendra P. Singh.',
+      'Developed desktop applications in C++ for clients.',
+      'Built networking tools, including remote access and remote control apps.',
+      'Worked on syncing folders and files across computers on a network.',
     ],
-    tags: ['MongoDB', 'Express', 'React', 'Node.js', 'JWT', 'RBAC', 'Redux'],
+    tags: ['C++', 'Networking', 'Sockets', 'Remote access', 'File sync'],
   },
 ];
 
@@ -127,12 +127,12 @@ export const moreProjects = [
 export const skillGroups = [
   { title: 'Languages', icon: '⌨️', items: ['JavaScript', 'TypeScript', 'Python', 'C++'] },
   { title: 'Frontend', icon: '🎨', items: ['React', 'Next.js', 'Redux', 'Zustand', 'TanStack Query', 'Tailwind CSS', 'shadcn/ui', 'PWA'] },
-  { title: 'Backend', icon: '⚙️', items: ['Node.js', 'Express', 'REST APIs', 'Zod', 'Microservices', 'Webhooks', 'node-cron'] },
+  { title: 'Backend', icon: '⚙️', items: ['Node.js', 'Express', 'REST APIs', 'Microservices', 'Webhooks', 'JWT', 'RBAC'] },
   { title: 'Databases', icon: '🗄️', items: ['PostgreSQL', 'MongoDB', 'Prisma', 'Sequelize', 'Redis', 'IndexedDB'] },
   { title: 'Cloud & Data', icon: '☁️', items: ['AWS SQS', 'Apache Airflow', 'BigQuery', 'Google Cloud', 'Render', 'Vercel'] },
   { title: 'AI / ML', icon: '🧠', items: ['FastAPI', 'RAG', 'LangChain', 'LLMs', 'Elo rating', 'EWMA', 'z-score detection'] },
   { title: 'DevOps & Testing', icon: '🚀', items: ['Git', 'Docker', 'GitHub Actions', 'Vitest', 'Playwright', 'pytest'] },
-  { title: 'Security', icon: '🔐', items: ['JWT', 'RBAC', 'bcrypt', 'OTP sign-in'] },
+  { title: 'Systems & Networking', icon: '🛰️', items: ['C++', 'Socket programming', 'Remote access', 'Network file sync'] },
 ];
 
 export const learnings = [
