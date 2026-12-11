@@ -374,6 +374,10 @@ main {
   letter-spacing: 0.005em;
   text-transform: uppercase;
 }
+.hero-title {
+  font-size: clamp(4.2rem, 10vw, 9.5rem);
+  margin: 6px 0 18px;
+}
 .chapter-title.huge {
   font-size: clamp(4rem, 10vw, 9rem);
   margin-bottom: 18px;

@@ -78,7 +78,7 @@ function Loader({ pct, done }) {
         <span style={{ width: `${pct}%` }} />
       </div>
       <div className="loader-text">
-        Loading the sea <span>{pct} %</span>
+        Gathering the dust <span>{pct} %</span>
       </div>
     </div>
   );
@@ -91,7 +91,7 @@ function World({ onReady, onHover, motionOn }) {
   useEffect(() => {
     let alive = true;
     const mobile = window.matchMedia('(max-width: 900px)').matches;
-    import('./world/scene')
+    import('./world/dust')
       .then(({ createWorld }) => createWorld(ref.current, { mobile, reduced: reduce || !motionOn, onHover }))
       .then((w) => {
         if (!alive) {
@@ -252,16 +252,17 @@ export default function App() {
       <div className={`hints ${ready ? 'in' : ''}`} aria-hidden="true">
         <span>Scroll</span>
         <span>Move: look</span>
-        <span>Click the water: ripple</span>
+        <span>Hover: scatter the dust</span>
       </div>
 
       <main>
         <section id="home" data-chapter="0" className="chapter hero">
           <div className="col">
-            <h1 className="sr-only">Kapil Goyal — Full-stack software engineer</h1>
+            {!ready && <h1 className="sr-only">Kapil Goyal</h1>}
             {ready && (
               <>
                 <Rise className="eyebrow">Full-stack software engineer · SDE intern @ ShopDeck</Rise>
+                <BigTitle as="h1" text="KAPIL GOYAL" className="chapter-title hero-title" />
                 <Rise as="p" className="lead" delay={0.15}>
                   I build fast, reliable products for real users, from microservices and data pipelines to
                   offline-first, AI-powered apps.
@@ -386,7 +387,7 @@ export default function App() {
 
         <section id="credentials" data-chapter="5" className="chapter">
           <div className="col">
-            <ChapterHead n={5} title="CREDENTIALS" sub="Eight badges around one pillar." />
+            <ChapterHead n={5} title="CREDENTIALS" sub="Eight badges, one star." />
             <Panel className="list-panel">
               {certifications.map((c) => (
                 <div key={c.name} className="row">
