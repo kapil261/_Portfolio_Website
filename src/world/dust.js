@@ -215,9 +215,6 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
   /* targets: photo in the hero, one icon per chapter, the chibi boy at the very end */
   const avatar = sample(mapDensity(PHOTO_MAP, PHOTO_W, PHOTO_H), N, 0.5, 1.8);
   const chibi = sample(mapDensity(DUST_MAP, DUST_GRID, DUST_GRID), N, 0.5, 1.8);
-  // the hero photo is shown a bit larger than the other shapes
-  const photoScale = mobile || window.innerWidth < 900 ? 1.12 : 1.28;
-  for (let i = 0; i < avatar.length; i += 1) avatar[i] *= photoScale;
   const names = ['briefcase', 'lighthouse', 'rings', 'crystal', 'badge', 'envelope'];
   const targets = [avatar, ...names.map((k) => sample(iconDensity(ICONS[k]), N, 2.2, 2.4)), chibi];
   const LAST = targets.length - 1;
