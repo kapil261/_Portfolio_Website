@@ -206,7 +206,7 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
   const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 200);
   camera.position.set(0, 0, 30);
 
-  const N = mobile ? 12000 : 32000;
+  const N = mobile ? 14000 : 40000;
   const holder = new THREE.Group();
   const group = new THREE.Group();
   holder.add(group);
@@ -271,8 +271,8 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
   group.add(halo, core);
 
   /* layout: right side on desktop, top half on phones */
-  // zig-zag: hero dust on the left, next chapter on the right, and so on
-  const side = (k) => (k >= 6 ? -1 : k % 2 ? 1 : -1);
+  // zig-zag: hero dust on the right, next chapter on the left, and so on
+  const side = (k) => (k >= 6 ? 1 : k % 2 ? -1 : 1);
   let sideX = 0;
   let wide = true;
   const layout = () => {
@@ -289,7 +289,7 @@ export async function createWorld(canvas, { mobile = false, reduced = false } = 
       holder.scale.setScalar(Math.min(visW / (SIZE * 1.15), 1));
     } else {
       sideX = visW * 0.21;
-      holder.position.set(-sideX, -0.3, 0);
+      holder.position.set(sideX, -0.3, 0);
       holder.scale.setScalar(Math.min(visH / (SIZE * 1.35), (visW * 0.42) / SIZE));
     }
     const px = h * pixelRatio * 0.07;

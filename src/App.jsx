@@ -63,6 +63,77 @@ function BigTitle({ text, as = 'h2', className = 'chapter-title' }) {
   );
 }
 
+/* Text dissolve: while the dust morphs, the leaving chapter breaks into grain
+   and blur, and the arriving one sharpens in from it. Driven by scroll. */
+const DISSOLVE_N = 7;
+function DissolveFilters() {
+  return (
+    <svg className="sr-only" aria-hidden="true" focusable="false">
+      {Array.from({ length: DISSOLVE_N }, (_, i) => (
+        <filter key={i} id={`dz${i}`} x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed={i + 3} result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      ))}
+    </svg>
+  );
+}
+
+function useTextDissolve(enabled) {
+  useEffect(() => {
+    const cols = [...document.querySelectorAll('[data-chapter] > .col')];
+    const maps = cols.map((_, i) => document.querySelector(`#dz${i} feDisplacementMap`));
+    const small = window.matchMedia('(max-width: 900px)').matches;
+    const clear = () =>
+      cols.forEach((c) => {
+        c.style.filter = '';
+        c.style.opacity = '';
+      });
+    if (!enabled) {
+      clear();
+      return undefined;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const mid = window.innerHeight * 0.5;
+      const amount = new Array(cols.length).fill(0);
+      cols.forEach((c, i) => {
+        if (i === cols.length - 1) return;
+        const r = c.parentElement.getBoundingClientRect();
+        const f = Math.min(Math.max((mid - r.top) / Math.max(r.height, 1), 0), 1);
+        const local = Math.min(Math.max((f - 0.6) / 0.4, 0), 1);
+        // leaving text dissolves fast, arriving text forms as the dust settles
+        amount[i] = Math.max(amount[i], Math.min(local * 1.6, 1));
+        amount[i + 1] = Math.max(amount[i + 1], local > 0 ? Math.max(1 - local * 1.25, 0) : 0);
+      });
+      cols.forEach((c, i) => {
+        const d = amount[i];
+        if (d < 0.01) {
+          c.style.filter = '';
+          c.style.opacity = '';
+          return;
+        }
+        if (maps[i] && !small) maps[i].setAttribute('scale', (d * 70).toFixed(1));
+        c.style.filter = `${small ? '' : `url(#dz${i}) `}blur(${(d * 6).toFixed(2)}px)`;
+        c.style.opacity = String(1 - d * 0.9);
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      clear();
+    };
+  }, [enabled]);
+}
+
 function Loader({ pct, done }) {
   return (
     <div className={`loader ${done ? 'done' : ''}`} aria-hidden={done}>
@@ -170,6 +241,8 @@ export default function App() {
   const [motionOn, setMotionOn] = useState(true);
   const [tip, setTip] = useState(null);
   const worldRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  useTextDissolve(ready && motionOn && !reduceMotion);
 
   // Loader: counts up while the 3D world builds, finishes when it is ready.
   useEffect(() => {
@@ -215,8 +288,9 @@ export default function App() {
           setWorldReady(true);
         }}
       />
-      <div className={`shade ${active % 2 === 0 ? "" : "on"}`} aria-hidden="true" />
-      <div className={`shade shade-r ${active % 2 === 0 ? "on" : ""}`} aria-hidden="true" />
+      <div className={`shade ${active % 2 === 0 ? "on" : ""}`} aria-hidden="true" />
+      <div className={`shade shade-r ${active % 2 === 0 ? "" : "on"}`} aria-hidden="true" />
+      <DissolveFilters />
       <div className="grain" aria-hidden="true" />
 
       {tip && (
@@ -250,14 +324,14 @@ export default function App() {
         ))}
       </aside>
 
-      <div className={`hints ${ready && active < 6 ? 'in' : ''} ${active % 2 === 0 ? 'left' : ''}`} aria-hidden="true">
+      <div className={`hints ${ready && active < 6 ? 'in' : ''} ${active % 2 === 1 ? 'left' : ''}`} aria-hidden="true">
         <span>Scroll</span>
         <span>Move: look</span>
         <span>Hover: scatter the dust</span>
       </div>
 
       <main>
-        <section id="home" data-chapter="0" className="chapter hero flip">
+        <section id="home" data-chapter="0" className="chapter hero">
           <div className="col">
             {!ready && <h1 className="sr-only">Kapil Goyal</h1>}
             {ready && (
@@ -280,7 +354,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="experience" data-chapter="1" className="chapter">
+        <section id="experience" data-chapter="1" className="chapter flip">
           <div className="col">
             <ChapterHead n={1} title="EXPERIENCE" sub="A data platform by day, C++ and networks before that." />
             {experience.map((job, i) => (
@@ -309,7 +383,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="projects" data-chapter="2" className="chapter flip">
+        <section id="projects" data-chapter="2" className="chapter">
           <div className="col">
             <ChapterHead n={2} title="PROJECTS" sub="A lighthouse for elders, an eye that reads, a drop that tests." />
             {projects.map((p, i) => (
@@ -349,7 +423,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="skills" data-chapter="3" className="chapter">
+        <section id="skills" data-chapter="3" className="chapter flip">
           <div className="col">
             <ChapterHead n={3} title="SKILLS" sub="Eight rings, turning together." />
             <div className="grid-2">
@@ -369,7 +443,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="learning" data-chapter="4" className="chapter flip">
+        <section id="learning" data-chapter="4" className="chapter">
           <div className="col">
             <ChapterHead n={4} title="WHAT I LEARNED" sub="Eight lessons, orbiting one crystal." />
             <ol className="learn-list">
@@ -386,7 +460,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="credentials" data-chapter="5" className="chapter">
+        <section id="credentials" data-chapter="5" className="chapter flip">
           <div className="col">
             <ChapterHead n={5} title="CREDENTIALS" sub="Eight badges, one star." />
             <Panel className="list-panel">
@@ -418,7 +492,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="contact" data-chapter="6" className="chapter contact flip">
+        <section id="contact" data-chapter="6" className="chapter contact">
           <div className="col">
             <Rise className="eyebrow">
               Chapter {TOTAL} of {TOTAL}
